@@ -1,5 +1,7 @@
 import { config } from "../../CONFIG.js";
 import { GLOBAL_FILE_SYSTEM } from "../../index.js";
+import { loadPresetTextureSets } from "../../files/initDefaultImages.js";
+import { PRESET_ASSET_PACKS, presetTexturePath, } from "./presetAssetCatalog.js";
 const modal = document.getElementById("modalChooseImage");
 const closeBtn = document.getElementById("modalChooseImageClose");
 const form = document.getElementsByClassName("modalChooseImageForm")[0];
@@ -97,6 +99,56 @@ export async function chooseImageModal() {
         }
         // Clear previous content
         form.innerHTML = "";
+        const quickTitle = document.createElement("div");
+        quickTitle.className = "rag-asset-section-title";
+        quickTitle.textContent = "Atalhos de backgrounds e temas";
+        form.appendChild(quickTitle);
+        const quickGrid = document.createElement("div");
+        quickGrid.className = "rag-background-pack-grid";
+        form.appendChild(quickGrid);
+        const loadPackIfNeeded = async (pack) => {
+            const backgroundFiles = pack.backgrounds.map((background) => background.file);
+            const loaded = backgroundFiles.some((file) => window.images?.has(presetTexturePath(pack, file)));
+            if (!loaded) {
+                await loadPresetTextureSets(pack.set);
+                config.texturePresets[pack.set] = true;
+            }
+        };
+        for (const pack of PRESET_ASSET_PACKS) {
+            const group = document.createElement("div");
+            group.className = "rag-background-pack";
+            const title = document.createElement("strong");
+            title.textContent = pack.name;
+            group.appendChild(title);
+            for (const background of pack.backgrounds) {
+                const quickButton = document.createElement("button");
+                quickButton.type = "button";
+                quickButton.className = "rag-background-choice";
+                quickButton.textContent = background.name;
+                quickButton.onclick = async () => {
+                    quickButton.disabled = true;
+                    try {
+                        await loadPackIfNeeded(pack);
+                        const path = presetTexturePath(pack, background.file);
+                        if (!window.images?.has(path)) {
+                            throw new Error(`Asset not found: ${path}`);
+                        }
+                        cleanup();
+                        resolve(path);
+                    }
+                    catch (error) {
+                        console.error(error);
+                        quickButton.disabled = false;
+                    }
+                };
+                group.appendChild(quickButton);
+            }
+            quickGrid.appendChild(group);
+        }
+        const customTitle = document.createElement("div");
+        customTitle.className = "rag-asset-section-title";
+        customTitle.textContent = "Todos os assets / busca personalizada";
+        form.appendChild(customTitle);
         // -------------------- NEW: Search UI --------------------
         const searchWrapper = document.createElement("div");
         searchWrapper.classList.add("chooseImageSearchWrapper");

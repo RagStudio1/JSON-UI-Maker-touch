@@ -709,6 +709,76 @@ input[type="file"] {
     margin-top: 15px;
 }
 
+.modalOptionHint,
+.rag-asset-section-title {
+    display: block;
+    margin: 10px 0;
+    color: #d7c7e8;
+    font-size: 14px;
+    text-align: center;
+}
+
+.rag-asset-section-title {
+    padding: 8px;
+    border-bottom: 1px solid rgba(190, 122, 255, .35);
+    color: #fff;
+    font-weight: 800;
+}
+
+.rag-preset-pack-grid,
+.rag-background-pack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+    gap: 8px;
+    margin: 10px 0 14px;
+}
+
+.rag-preset-pack-button,
+.rag-background-choice {
+    min-height: 42px;
+    padding: 8px;
+    border: 1px solid rgba(194, 132, 255, .55);
+    border-radius: 7px;
+    background: linear-gradient(135deg, #3c2361, #6736a1);
+    color: #fff;
+    cursor: pointer;
+    font-weight: 800;
+}
+
+.rag-preset-pack-button:hover,
+.rag-background-choice:hover {
+    background: linear-gradient(135deg, #5c318c, #8746c4);
+}
+
+.rag-preset-pack-button:disabled,
+.rag-background-choice:disabled {
+    cursor: wait;
+    opacity: .55;
+}
+
+.rag-selected-pack {
+    min-height: 24px;
+    margin: 4px 0 10px;
+    color: #9fe8ff;
+    font-size: 13px;
+    text-align: center;
+}
+
+.rag-background-pack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, .18);
+}
+
+.rag-background-pack strong {
+    color: #fff;
+    text-align: center;
+}
+
 @font-face {
     font-family: "MinecraftRegular";
     src: url("./fonts/MinecraftRegular.ttf") format("truetype");

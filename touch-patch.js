@@ -23,9 +23,9 @@
 
     if (window.__RAG_JSON_UI_PATCH_V11__) return;
     window.__RAG_JSON_UI_PATCH_V11__ = true;
-    window.__RAG_TOUCH_PATCH_BUILD__ = "v51-scroll-panel-roundtrip";
+    window.__RAG_TOUCH_PATCH_BUILD__ = "v52-asset-packs";
 
-    const BUILD = "v51-scroll-panel-roundtrip";
+    const BUILD = "v52-asset-packs";
     const DRAG_THRESHOLD = 6;
     const COMPAT_MOUSE_BLOCK_MS = 850;
 
