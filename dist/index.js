@@ -42,25 +42,51 @@ console.log("Bindings-Area Loaded");
 ScriptGenerator.init();
 console.log("Script Generator Loaded");
 document.addEventListener("DOMContentLoaded", async (e) => {
-    // Initialize database and auth
+    // Show the create-form prompt immediately. The database loads sql.js from
+    // a third-party CDN; waiting for that network request here used to leave
+    // the whole editor without a root panel (and make create/import unusable)
+    // whenever the CDN was slow or unavailable.
+    const createFormPromise = createFormModal();
+    // Publish these instances before starting async initialization so the
+    // editor and its dialogs can safely reference them during startup.
+    window.dbManager = dbManager;
+    window.authManager = authManager;
+    window.presetManager = presetManager;
     try {
-        await loadSqlJs();
-        await dbManager.init();
         authManager.init();
-        // Make managers globally available
-        window.dbManager = dbManager;
-        window.authManager = authManager;
-        window.presetManager = presetManager;
-        console.log("Database and Auth initialized");
     }
     catch (error) {
-        console.error("Failed to initialize database:", error);
+        console.error("Failed to initialize saved auth state:", error);
     }
-    // Initialize modals
-    authModal.init();
-    uploadPresetModal.init();
-    presetManagementModal.init();
-    const createFormOptions = await createFormModal();
+    const modalInitializers = [
+        ["auth", () => authModal.init()],
+        ["preset upload", () => uploadPresetModal.init()],
+        ["preset management", () => presetManagementModal.init()],
+    ];
+    for (const [name, initialize] of modalInitializers) {
+        try {
+            initialize();
+        }
+        catch (error) {
+            console.error(`Failed to initialize ${name} dialog:`, error);
+        }
+    }
+    // Persistence/auth are optional for editing. Let them initialize in the
+    // background instead of blocking the core editor startup.
+    void (async () => {
+        try {
+            await loadSqlJs();
+            await dbManager.init();
+            console.log("Database initialized");
+        }
+        catch (error) {
+            console.error("Failed to initialize database:", error);
+        }
+        if (config.rootElement) {
+            Builder.updateAuthUI();
+        }
+    })();
+    const createFormOptions = await createFormPromise;
     const title_flag = createFormOptions.title_flag;
     config.title_flag = title_flag;
     config.nameSpace = `${StringUtil.generateRandomString(6)}namespace`;
