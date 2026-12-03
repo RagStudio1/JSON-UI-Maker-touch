@@ -40,16 +40,17 @@ import { undoRedoManager } from "./keyboard/undoRedo.js";
 
 console.log("Script Loaded");
 
-initDefaultImages();
-console.log("Image-Files Loaded");
+async function startEditor(): Promise<void> {
+    // These helpers are not required to show the create/import UI. Keep a
+    // failure in optional setup from preventing the editor from starting.
+    try {
+        void initDefaultImages().catch((error) => console.error("Could not load default images:", error));
+        BindingsArea.init();
+        ScriptGenerator.init();
+    } catch (error) {
+        console.error("Optional editor setup failed:", error);
+    }
 
-BindingsArea.init();
-console.log("Bindings-Area Loaded");
-
-ScriptGenerator.init();
-console.log("Script Generator Loaded");
-
-document.addEventListener("DOMContentLoaded", async (e) => {
     // Show the create-form prompt immediately. The database loads sql.js from
     // a third-party CDN; waiting for that network request here used to leave
     // the whole editor without a root panel (and make create/import unusable)
@@ -117,7 +118,16 @@ document.addEventListener("DOMContentLoaded", async (e) => {
     
     // Load any saved assets from localStorage
     await loadSavedAssets();
-});
+}
+
+// Module scripts normally run before DOMContentLoaded, but if the app script
+// is loaded dynamically (or restored from navigation cache), that event may
+// already have fired. Handle both cases so the create prompt always opens.
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => void startEditor(), { once: true });
+} else {
+    void startEditor();
+}
 
 /**
  * Loads assets that were saved to localStorage (from preset uploads, etc.)
