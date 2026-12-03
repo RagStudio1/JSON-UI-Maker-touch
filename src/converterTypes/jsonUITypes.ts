@@ -118,7 +118,10 @@ export const JSON_TYPES: Map<string, JsonUISimpleElement> = new Map([
                         variables: [
                             {
                                 requires: "($show_hover_text)",
-                                $button_content: `${config.nameSpace}.hover_text_panel`,
+                                // Resolve the active namespace when converting. Reading config
+                                // here runs during module evaluation and creates an import cycle
+                                // through index.ts -> CONFIG.ts, which prevents the app booting.
+                                $button_content: "__JSON_UI_NAMESPACE__.hover_text_panel",
                             },
                         ],
                         bindings: [

@@ -32,7 +32,7 @@ import { presetManager } from "./presetManager.js";
 import { loadSqlJs } from "./database.js";
 import { dbManager } from "./database.js";
 import "./elements/groupedEventlisteners.js";
-import "./ui/scale.js";
+import { initScale } from "./ui/scale.js";
 import { undoRedoManager } from "./keyboard/undoRedo.js";
 console.log("Script Loaded");
 async function startEditor() {
@@ -42,6 +42,7 @@ async function startEditor() {
         void initDefaultImages().catch((error) => console.error("Could not load default images:", error));
         BindingsArea.init();
         ScriptGenerator.init();
+        initScale();
     }
     catch (error) {
         console.error("Optional editor setup failed:", error);
@@ -112,7 +113,10 @@ if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => void startEditor(), { once: true });
 }
 else {
-    void startEditor();
+    // Do not enter the startup path in the middle of the ESM dependency graph:
+    // CONFIG imports live bindings from index.ts, so config may not have been
+    // initialized yet when this module is reached through a dynamic import.
+    queueMicrotask(() => void startEditor());
 }
 /**
  * Loads assets that were saved to localStorage (from preset uploads, etc.)

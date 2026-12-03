@@ -2,18 +2,6 @@ import { config } from "../../CONFIG.js";
 
 const modal: HTMLElement = document.getElementById("modalCreateForm")!;
 
-const options = [
-    {
-        type: "text",
-        name: "title_flag",
-        displayName: "Title Flag",
-        required: true,
-        default: config.title_flag,
-        body: "Will be set as your title flag in scripts<br>Cant start with a number",
-        condition: (value: string) => /^[^0-9].*$/.test(value) && value !== "" && value,
-    },
-];
-
 interface CreateFormOptions {
     title?: string;
     [key: string]: any;
@@ -21,6 +9,20 @@ interface CreateFormOptions {
 
 export async function createFormModal(): Promise<CreateFormOptions> {
     modal.style.display = "block";
+
+    // Read config only when the modal opens. Evaluating this at module scope
+    // participates in index.ts <-> CONFIG.ts imports and can hit its TDZ.
+    const options = [
+        {
+            type: "text",
+            name: "title_flag",
+            displayName: "Title Flag",
+            required: true,
+            default: config.title_flag,
+            body: "Will be set as your title flag in scripts<br>Cant start with a number",
+            condition: (value: string) => /^[^0-9].*$/.test(value) && value !== "" && value,
+        },
+    ];
 
     const form: HTMLElement = document.getElementsByClassName("modalCreateFormForm")[0] as HTMLFormElement;
 

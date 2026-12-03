@@ -36,7 +36,9 @@ export class Converter {
         // Goes down the tree of nodes to develop the json-ui file
         let jsonNodes = {};
         if (depth == 0) {
-            jsonNodes = { namespace: nameSpace, custom_button: JSON_TYPES.get("buttonWithHoverText") };
+            const buttonTemplate = JSON.stringify(JSON_TYPES.get("buttonWithHoverText"));
+            const customButton = JSON.parse(buttonTemplate.replaceAll("__JSON_UI_NAMESPACE__", nameSpace));
+            jsonNodes = { namespace: nameSpace, custom_button: customButton };
             _baseJsonUiNode = jsonNodes;
         }
         else {
